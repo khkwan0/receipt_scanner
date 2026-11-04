@@ -1,3 +1,11 @@
+# Saved LINE images
+data/images/*
+!data/images/.gitkeep
+data/ocr-settings.json
+
+# Google service account keys
+private_keys/
+
 # Logs
 logs
 *.log

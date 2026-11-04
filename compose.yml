@@ -1,0 +1,33 @@
+services:
+  webhook:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${WEBHOOK_PORT:-8080}:3000"
+    environment:
+      PORT: 3000
+      HOST: 0.0.0.0
+      IMAGE_DIR: /app/data/images
+      OCR_PROVIDER: ${OCR_PROVIDER:-google}
+      OCR_LANGUAGES: ${OCR_LANGUAGES:-eng+tha}
+      GOOGLE_APPLICATION_CREDENTIALS: ${GOOGLE_APPLICATION_CREDENTIALS:-/app/private_keys/yapos-507009-5ef0507b9dfa.json}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      LINE_CHANNEL_SECRET: ${LINE_CHANNEL_SECRET:-}
+      LINE_CHANNEL_ACCESS_TOKEN: ${LINE_CHANNEL_ACCESS_TOKEN:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://100.85.122.61:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:4b}
+      OLLAMA_THINK: ${OLLAMA_THINK:-false}
+      OLLAMA_NUM_PREDICT: ${OLLAMA_NUM_PREDICT:-1024}
+    volumes:
+      - ./data:/app/data
+      - ./private_keys:/app/private_keys:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
